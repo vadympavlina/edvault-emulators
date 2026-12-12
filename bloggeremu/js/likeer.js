@@ -136,6 +136,12 @@ export class Likeer {
   }
 
   /* ═════════ Стрічка ═════════ */
+  firstPost() {
+    return `<button class="first-post" data-act="lk.firstPost">
+      <span><b>Створити перший допис</b><small>Виберіть фото й додайте підпис.</small></span>
+      <i aria-hidden="true">${photo({ scene: 'cat' })}</i>
+      ${icon('chevron', 18)}</button>`;
+  }
   v_feed() {
     const s = this.s, mine = s.posts.filter(p => p.t && s.t - p.t < DAY).slice(0, 2);
     const dmN = s.dms.reduce((a, d) => a + (d.blocked ? 0 : d.unread), 0);
@@ -152,7 +158,7 @@ export class Likeer {
     };
     const own = mine.map(p => `<article class="post own" data-act="lk.post" data-id="${p.id}"><header class="ph">${avatar(this.meAv(), 34)}<div><b>${esc(s.me.nick)}</b><small>${ago(s.t, p.t)} · ваш допис</small></div></header><div class="pm-media" style="--ar:${arOf(this.sim, p)}">${media(this.sim, p, { carousel: true })}</div><div class="pa"><button class="ib${p.liked ? ' liked' : ''}" data-act="lk.likePost" data-id="${p.id}" aria-label="Вподобати" aria-pressed="${!!p.liked}">${icon('heart', 23, p.liked)}</button><b>${num(p.stats.likes)}</b><button class="ib" data-act="lk.go" data-v="comments" data-id="${p.id}" aria-label="Коментарі">${icon('comment', 22)}</button><b>${num(p.stats.comments)}</b><span class="grow"></span><span class="muted sm">${num(p.stats.views)} переглядів</span></div></article>`).join('');
     return `<header class="ah main">${logo(28)}<b class="brand lk-word">Instagram</b><span class="grow"></span><button class="ib" data-act="lk.go" data-v="dms" aria-label="Повідомлення">${icon('send', 24)}${dmN ? `<i class="dot">${dmN}</i>` : ''}</button></header>
-      <div class="scroll" data-scroll="feed">${stories}${own}${s.feed.map(card).join('')}<p class="end">${icon('check', 18)}Ви переглянули всі нові дописи</p></div>`;
+      <div class="scroll" data-scroll="feed">${stories}${!s.posts.length ? this.firstPost() : ''}${own}${s.feed.map(card).join('')}<p class="end">${icon('check', 18)}Ви переглянули всі нові дописи</p></div>`;
   }
 
   /* ═════════ Пошук і тренди ═════════ */
@@ -194,7 +200,7 @@ export class Likeer {
   v_profile() {
     const s = this.s, me = s.me, posts = s.posts.filter(p => p.t), sched = s.posts.filter(p => !p.t);
     const tab = this.top.tab || 'posts';
-    const grid = list => list.length ? `<div class="grid">${list.map(p => `<button class="gi" data-act="lk.post" data-id="${p.id}" aria-label="Допис">${media(this.sim, p, { thumb: true })}${p.kind === 'video' ? `<i class="gi-ic">${icon('play', 16, true)}</i>` : ''}${p.t ? '' : `<i class="gi-time">${icon('clock', 14)}${clock(p.sched)}</i>`}</button>`).join('')}</div>` : `<div class="empty">${icon('camera', 40)}<b>${tab === 'posts' ? 'Ще немає дописів' : 'Немає запланованих дописів'}</b><p>${tab === 'posts' ? 'Натисніть «+» унизу, щоб створити перший.' : 'Під час створення допису виберіть «Запланувати».'}</p></div>`;
+    const grid = list => list.length ? `<div class="grid">${list.map(p => `<button class="gi" data-act="lk.post" data-id="${p.id}" aria-label="Допис">${media(this.sim, p, { thumb: true })}${p.kind === 'video' ? `<i class="gi-ic">${icon('play', 16, true)}</i>` : ''}${p.t ? '' : `<i class="gi-time">${icon('clock', 14)}${clock(p.sched)}</i>`}</button>`).join('')}</div>` : tab === "posts" && !s.posts.length ? this.firstPost() : `<div class="empty">${icon('camera', 40)}<b>${tab === 'posts' ? 'Ще немає дописів' : 'Немає запланованих дописів'}</b><p>${tab === 'posts' ? 'Натисніть «+» унизу, щоб створити перший.' : 'Під час створення допису виберіть «Запланувати».'}</p></div>`;
     const stories = s.stories.filter(x => s.t - x.t < DAY);
     return `<header class="ah main">${s.settings.priv ? icon('lock', 16) : ''}<b class="ah-t">${esc(me.nick)}</b><span class="grow"></span><button class="ib" data-act="ad.cabinet" aria-label="Реклама">${icon('megaphone', 24)}</button><button class="ib" data-act="lk.go" data-v="insights" aria-label="Аналітика">${icon('chart', 24)}</button><button class="ib" data-act="lk.go" data-v="settings" aria-label="Налаштування">${icon('gear', 24)}</button></header>
       <div class="scroll" data-scroll="prof"><section class="prof"><div class="pr-top"><button class="pr-av${stories.length ? ' ring' : ''}" data-act="lk.viewStory" aria-label="Ваші історії">${avatar(this.meAv(), 82)}</button>
@@ -457,6 +463,7 @@ export class Likeer {
         sim.register({ nick: r.nick, name: r.name.trim(), niche: r.niche, avatar: { color: r.color, sym: r.sym, img: r.img || '', scene: r.scene || '' }, pass: r.pass, priv: r.priv, twoFA: r.twoFA });
         this.stack = [{ v: 'feed' }]; this.ph.render(true); toast('Профіль створено! Час для першого допису');
       },
+      firstPost: () => openCreate(this.ph),
       create: () => openCreate(this.ph),
       newStory: () => openCreate(this.ph, { kind: 'story' }),
       viewStory: () => this.go('story', { i: 0 }),

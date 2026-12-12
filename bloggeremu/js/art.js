@@ -12,26 +12,44 @@ const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = c =>
 
 // Кожна сцена: (id, v) → SVG-вміст. v — 0..1 для невеликих відмінностей між кадрами.
 const S = {
-  cat: (id, v) => `<defs>${lin(id + 'w', '#f3e4cf', '#e7cfae')}${lin(id + 's', '#9fd3ff', '#d9f0ff')}</defs>
-    <rect width="400" height="500" fill="url(#${id}w)"/><rect x="50" y="40" width="300" height="250" rx="10" fill="url(#${id}s)" stroke="#fff" stroke-width="14"/>
-    <path d="M200 40v250M50 165h300" stroke="#fff" stroke-width="10"/><circle cx="${290 + v * 20}" cy="95" r="26" fill="#fff6c9"/>
-    <rect x="20" y="300" width="360" height="26" rx="6" fill="#d9b48a"/><rect x="0" y="326" width="400" height="174" fill="#e3c9a3"/>
-    <g class="cat"><ellipse cx="200" cy="268" rx="96" ry="46" fill="#f2a64b"/><path d="M290 270q60-10 46-70" stroke="#f2a64b" stroke-width="20" fill="none" stroke-linecap="round"/>
-    <circle cx="140" cy="222" r="52" fill="#f6b25d"/><path d="M98 196l-8-50 40 28zM182 196l8-50-40 28z" fill="#f6b25d"/><path d="M104 188l-4-26 20 15zM176 188l4-26-20 15z" fill="#f7c9a3"/>
-    <ellipse cx="122" cy="220" rx="8" ry="${v > 0.5 ? 2 : 9}" fill="#3b3024"/><ellipse cx="158" cy="220" rx="8" ry="${v > 0.5 ? 2 : 9}" fill="#3b3024"/><path d="M134 238l6 6 6-6z" fill="#e57373"/>
-    <path d="M110 244h-30M110 250l-28 8M170 244h30M170 250l28 8" stroke="#8a5a2b" stroke-width="2"/><path d="M188 255q6 18 30 20" stroke="#d98a2e" stroke-width="5" fill="none"/></g>`,
+  cat: (id, v) => `<defs>${lin(id+'sky','#68caff','#ffedbb')}${lin(id+'fur','#ffce68','#f67c32')}${lin(id+'rug','#b299ff','#694ccc')}
+    <pattern id="${id}knit" width="30" height="28" patternUnits="userSpaceOnUse"><path d="M0 10l15 9 15-9" fill="none" stroke="#fff" stroke-width="6" opacity=".18"/></pattern></defs>
+    <rect width="400" height="500" fill="url(#${id}sky)"/><circle cx="${286+v*32}" cy="81" r="55" fill="#fff5b7"/>
+    <path d="M0 95q22-31 53-16 29-46 63 0 33-4 46 21H0M212 148q23-23 51-18 16-19 39-8 45-56 98-4v30" fill="#fff" opacity=".84"/>
+    <path d="M0 0h400v20H0M75 0h17v300H75M0 252h400v57H0" fill="#fff5dc"/>
+    <g fill="#379e86"><path d="M39 268Q42 151 0 153q-20 51 39 115M41 265Q34 126 85 162q17 30-44 103M41 268Q67 189 102 219q-1 31-61 49"/><path d="M0 245h81l-12 81H10z" fill="#ef8268"/></g>
+    <path fill="url(#${id}rug)" d="M0 325Q90 278 198 324T400 301V500H0Z"/><path fill="url(#${id}knit)" d="M0 325Q90 278 198 324T400 301V500H0Z"/>
+    <ellipse cx="217" cy="410" rx="168" ry="39" fill="#492988" opacity=".4"/>
+    <g class="cat"><path d="M274 379Q391 372 359 265" fill="none" stroke="#f78832" stroke-width="46" stroke-linecap="round"/><path d="M360 268l3 15" stroke="#ffefc4" stroke-width="46" stroke-linecap="round"/>
+    <ellipse cx="207" cy="338" rx="119" ry="90" fill="url(#${id}fur)"/><ellipse cx="201" cy="356" rx="82" ry="67" fill="#fff1cd"/>
+    <g transform="rotate(-6 200 230)">
+    <path d="M81 219Q61 75 91 91l77 53q36-8 69 0l73-52q31-17 11 130" fill="#ffac47"/>
+    <path d="M99 187l-3-70 50 43M299 187l4-70-50 43" fill="#fc7774"/>
+    <ellipse cx="200" cy="238" rx="132" ry="105" fill="url(#${id}fur)"/>
+    <path d="M177 136q24 106 40-2M141 145q30 69 20-6M238 138q-11 73 20 6M69 229q78 13-1 18M331 229q-78 13 1 18" fill="#d76528"/>
+    <path d="M83 287Q98 253 155 270Q200 235 245 270Q302 253 317 287C283 364 117 364 83 287" fill="#fff4d7"/>
+    ${[143,257].map(x=>`<g transform="translate(${x} 231)"><ellipse rx="25" ry="29" fill="#392239"/><circle cx="-7" cy="-10" r="10" fill="white"/><circle cx="10" cy="9" r="5" fill="#ffe4ab"/><ellipse cy="42" rx="19" ry="8" fill="#ff9b89"/></g>`).join('')}
+    <path d="M200 272q-14 22-27 6m27-6q14 22 27 6M114 279l-65-10m67 24-57 13m227-27 65-10m-67 24 57 13" stroke="#783f38" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M188 264q12-9 24 0-12 20-24 0" fill="#b14c53"/></g>
+    ${[126,270].map(x=>`<g transform="translate(${x} 395)"><ellipse rx="44" ry="36" fill="#fff4d7"/><path d="M-17 30l2-18m32 18-2-18" stroke="#f3ce96" stroke-width="5" stroke-linecap="round"/></g>`).join('')}</g>
+    <path d="M199 108C149 79 182 49 199 74C218 50 249 79 199 108" fill="#fb4974" stroke="#fff" stroke-width="5"/>`,
   dog: (id, v) => `<defs>${lin(id + 'k', '#bfe6ff', '#eaf7ff')}${lin(id + 'g', '#8fd17b', '#5fae4f')}</defs>
     <rect width="400" height="500" fill="url(#${id}k)"/><circle cx="${80 + v * 40}" cy="80" r="34" fill="#ffe082"/><path d="M0 300q100-40 200-10t200-20v230H0z" fill="url(#${id}g)"/>
     <ellipse cx="210" cy="330" rx="100" ry="54" fill="#c8915a"/><rect x="132" y="350" width="26" height="70" rx="12" fill="#b07d4b"/><rect x="250" y="350" width="26" height="70" rx="12" fill="#b07d4b"/>
     <circle cx="140" cy="270" r="56" fill="#d9a46d"/><ellipse cx="96" cy="270" rx="18" ry="40" fill="#8a5a2b" transform="rotate(18 96 270)"/><ellipse cx="184" cy="270" rx="18" ry="40" fill="#8a5a2b" transform="rotate(-18 184 270)"/>
     <circle cx="124" cy="262" r="7" fill="#2b2118"/><circle cx="156" cy="262" r="7" fill="#2b2118"/><ellipse cx="140" cy="290" rx="16" ry="11" fill="#2b2118"/><path d="M132 304q8 14 16 0" fill="#e57373"/>
     <path d="M308 320q40-40 30-80" stroke="#c8915a" stroke-width="18" fill="none" stroke-linecap="round"/><g class="ball"><circle cx="300" cy="430" r="28" fill="#e53935"/><path d="M276 422q24 10 48 0" stroke="#fff" stroke-width="5" fill="none"/></g>`,
-  pizza: (id, v) => `<defs>${lin(id + 't', '#b07a4a', '#8a5a33')}</defs><rect width="400" height="500" fill="url(#${id}t)"/>
-    <path d="M0 120h400M0 240h400M0 360h400" stroke="#7a4e2c" stroke-width="3" opacity=".5"/><circle cx="200" cy="260" r="160" fill="#f5f5f5"/>
-    <circle cx="200" cy="260" r="138" fill="#e0a85b"/><circle cx="200" cy="260" r="118" fill="#e8553a"/><circle cx="200" cy="260" r="112" fill="#ffd66b" opacity=".85"/>
-    ${[[160, 210], [240, 220], [200, 290], [150, 300], [250, 310], [205, 190], [120, 250], [280, 260]].map(([x, y], i) => `<circle cx="${x + v * 6}" cy="${y}" r="${13 + (i % 3)}" fill="#c0392b"/>`).join('')}
-    ${[[180, 240], [230, 270], [140, 275], [260, 230]].map(([x, y]) => `<path d="M${x} ${y}q10-14 20 0q-10 10-20 0z" fill="#43a047"/>`).join('')}
-    <path d="M200 260L200 142M200 260L302 318M200 260L98 318" stroke="#e0a85b" stroke-width="3"/>`,
+  pizza: (id, v) => `<defs>${lin(id+'crust','#ffdc85','#cb6732')}${lin(id+'cheese','#fff6af','#ffb143')}
+    <pattern id="${id}cloth" width="62" height="62" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><rect width="62" height="62" fill="#fff4d7"/><path d="M0 15H62M15 0V62" stroke="#f55659" stroke-opacity=".44" stroke-width="31"/></pattern></defs>
+    <rect width="400" height="500" fill="url(#${id}cloth)"/>
+    <g transform="translate(200 250) rotate(${v*20})">
+    <circle cy="14" r="196" fill="#712d28" opacity=".45"/><circle r="196" fill="#fffdf1"/><circle r="181" fill="#af5332"/>
+    <circle cy="-6" r="181" fill="url(#${id}crust)"/><circle cy="-7" r="161" fill="#e14822"/><circle cy="-8" r="154" fill="url(#${id}cheese)"/>
+    ${Array.from({length:8},(_,i)=>`<g transform="rotate(${i*45})">
+      <path d="M0 0V-181" stroke="#a64624" stroke-width="4"/><path d="M24-167l17 4" stroke="#fff3ac" stroke-width="7" stroke-linecap="round"/>
+      <g transform="translate(44 -108)"><circle r="28" fill="#cf3924"/><circle cy="-4" r="25" fill="#f55932"/><path d="M-13-7h6m8-10h7m-11 24h8m5-12h7" stroke="#ffc572" stroke-width="6" stroke-linecap="round"/></g>
+      <path d="M8-81q41-6 17 35-20-11-17-35" fill="#369854"/><path d="M12-76l13 29" stroke="#94cf50" stroke-width="3"/>
+      <circle cx="43" cy="-63" r="10" fill="none" stroke="#533144" stroke-width="7"/><circle cx="12" cy="-139" r="6" fill="#ff9432"/></g>`).join('')}</g>`,
   pancakes: (id, v) => `<defs>${lin(id + 'b', '#fde7d9', '#f8cfb8')}</defs><rect width="400" height="500" fill="url(#${id}b)"/>
     <ellipse cx="200" cy="400" rx="170" ry="44" fill="#fff"/><ellipse cx="200" cy="400" rx="140" ry="32" fill="#eef1f4"/>
     <g class="stack">${[0, 1, 2, 3, 4].map(i => `<ellipse cx="200" cy="${380 - i * 30}" rx="120" ry="26" fill="#e7a95b"/><ellipse cx="200" cy="${372 - i * 30}" rx="116" ry="22" fill="#f4c27e"/>`).join('')}</g>
@@ -69,10 +87,22 @@ const S = {
     <circle cx="70" cy="250" r="56" fill="#ffb300"/><circle cx="70" cy="250" r="70" fill="#ffb300" opacity=".2"/>
     ${[[150, 8, '#bcaaa4'], [200, 13, '#ffcc80'], [255, 15, '#42a5f5'], [305, 11, '#ef5350']].map(([x, r, c], i) => `<ellipse cx="70" cy="250" rx="${x - 70}" ry="${(x - 70) * 0.35}" stroke="#fff" stroke-width="1" fill="none" opacity=".3"/><circle cx="${x}" cy="${250 + (i % 2 ? 10 : -10) * v}" r="${r}" fill="${c}"/>`).join('')}
     <circle cx="360" cy="190" r="26" fill="#d7a86e"/><ellipse cx="360" cy="190" rx="44" ry="10" stroke="#f0d9a8" stroke-width="5" fill="none"/>`,
-  guitar: (id, v) => `<rect width="400" height="500" fill="#4e342e"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<rect x="${i * 50}" width="48" height="500" fill="#5d4037"/>`).join('')}
-    <g transform="rotate(${-24 + v * 6} 200 260)"><path d="M150 300q-70 0-70 70t90 80q40-10 60 0 90 10 90-80t-70-70q-10-50-50-50t-50 50z" fill="#f0a35e"/><circle cx="200" cy="330" r="34" fill="#3e2723"/>
-    <rect x="186" y="60" width="28" height="220" fill="#6d4c41"/><rect x="178" y="30" width="44" height="50" rx="6" fill="#3e2723"/>
-    <g class="strings">${[190, 196, 202, 208].map(x => `<path d="M${x} 40v380" stroke="#eee" stroke-width="1.5"/>`).join('')}</g><rect x="176" y="404" width="48" height="12" fill="#3e2723"/></g>`,
+  guitar: (id, v) => `<defs>${lin(id+'club','#331a73','#ff6894',.5,1)}${lin(id+'wood','#ffdb68','#f34e3c')}</defs>
+    <rect width="400" height="500" fill="url(#${id}club)"/>
+    <path d="M0 0L350 480H110ZM400 0L100 440H330Z" fill="#ffe4ff" opacity=".13"/>
+    <circle cx="203" cy="250" r="158" stroke="#ffc6e4" stroke-width="4" fill="none"/>
+    <circle cx="203" cy="250" r="147" stroke="#ffc6e4" stroke-width="2" fill="none"/>
+    ${[[40,229,-14],[310,116,15],[211,97,9],[50,415,-12]].map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a})" fill="#ffe993"><ellipse rx="12" ry="9"/><ellipse cx="33" cy="-6" rx="12" ry="9"/><path d="M6 0v-44l33-7v45h-6v-33l-21 5V0"/></g>`).join('')}
+    <path d="M46 88q16 0 16-24 0 24 16 24-16 0-16 24 0-24-16-24M320 196q25 0 25-32 0 32 25 32-25 0-25 32 0-32-25-32" fill="white"/>
+    <g transform="rotate(${-25 + v * 6} 200 260)">
+      <path d="M200 215C105 202 136 282 110 314C28 394 111 470 200 464C289 470 372 394 290 314C264 282 295 202 200 215Z" fill="url(#${id}wood)" stroke="#ffefb4" stroke-width="8"/>
+      <circle cx="200" cy="317" r="50" fill="#8a392e"/><circle cx="200" cy="317" r="43" fill="#301836" stroke="#fff4b2" stroke-width="5"/>
+      <path d="M163 43h74m-74 16h74m-74 16h74" stroke="#ffe4ab" stroke-width="9" stroke-linecap="round"/>
+      <rect x="181" y="60" width="38" height="205" fill="#522343"/><rect x="171" y="21" width="58" height="68" rx="9" fill="#bc5336" stroke="#ffd876" stroke-width="4"/>
+      ${Array.from({length:10},(_,i)=>`<path d="M181 ${93+i*18}h38" stroke="#db9579" stroke-width="3"/>`).join('')}
+      <rect x="157" y="388" width="86" height="24" rx="6" fill="#542046"/>
+      <g class="strings">${[185,191,197,203,209,215].map(x => `<path d="M${x} 40v360" stroke="#fff" stroke-width="1.6"/>`).join('')}</g>
+    </g>`,
   mountains: (id, v) => `<defs>${lin(id + 's', '#ffccbc', '#81d4fa')}${lin(id + 'l', '#4fc3f7', '#0277bd')}</defs><rect width="400" height="500" fill="url(#${id}s)"/>
     <path d="M0 300l90-150 70 90 60-130 90 140 90-70v120z" fill="#5c6bc0"/><path d="M220 110l-24 52 24-12 22 12z" fill="#fff"/><path d="M90 150l-20 36 20-8 16 8z" fill="#fff"/>
     <path d="M0 300l120-90 90 70 80-50 110 70z" fill="#3949ab"/><rect y="300" width="400" height="200" fill="url(#${id}l)"/>

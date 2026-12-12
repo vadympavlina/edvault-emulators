@@ -40,7 +40,9 @@ await step('головний екран і реєстрація з переві�
 
 await step('фото-допис: фільтр, напис, хештеги, публікація; реакції набираються з часом', async () => {
   await atHour(18);
-  await p.click('[data-act="lk.create"]');
+  assert.equal(await p.locator('.post-pulse').isVisible(), false);
+  await p.click('[data-act="lk.firstPost"]');
+  assert.equal(await p.innerText('.ah .step-count'), '1 / 3');
   await p.click('.pick-grid [data-act="cr.pick"] >> nth=0');
   await p.click('[data-act="cr.next"]');
   await p.click('[data-act="cr.filter"][data-f="bright"]');
@@ -53,6 +55,7 @@ await step('фото-допис: фільтр, напис, хештеги, пу�
   assert.match(await p.locator('.ah-t').innerText(), /Допис/);
   await adv(300);
   const st = (await S()).posts[0].stats;
+  assert.deepEqual(await p.locator('.post-pulse b').allTextContents(), [st.views, st.likes, st.comments].map(String));
   assert.ok(st.views > 0 && st.likes > 0, JSON.stringify(st));
   await p.click('[data-act="lk.go"][data-v="stats"]');
   assert.match(await p.locator('.scroll').innerText(), /Перегляди[\s\S]*Що вплинуло на результат[\s\S]*Вдалий час/);

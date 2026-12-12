@@ -1,4 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 840" preserveAspectRatio="none">
+<g id="night"/><g id="day"/>
+<style>
+#night:target ~ defs #sky stop:nth-child(1){stop-color:#080e32}
+#night:target ~ defs #sky stop:nth-child(2){stop-color:#222064}
+#night:target ~ defs #sky stop:nth-child(3){stop-color:#4841a1}
+#night:target ~ defs #sky stop:nth-child(n+4){stop-color:#9583ed}
+#night:target ~ defs #lake stop:first-child{stop-color:#9286ff}
+#night:target ~ .sun,#night:target ~ .flight{display:none}
+#night:target ~ .moon{display:inline}
+#night:target ~ .clouds{opacity:.2}
+#day:target ~ defs #sky stop:first-child{stop-color:#174997}
+#day:target ~ defs #sky stop:nth-child(2){stop-color:#308ce0}
+#day:target ~ defs #sky stop:nth-child(3){stop-color:#76dfff}
+#day:target ~ defs #sky stop:nth-child(n+4){stop-color:#ffedcf}
+#day:target ~ .clouds{fill:white}
+#day:target ~ .sun{transform:translate(-30px,-42px)}
+</style>
 <defs>
  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#252169"/><stop offset=".35" stop-color="#744fe9"/><stop offset=".66" stop-color="#ef7fc7"/><stop offset=".88" stop-color="#ffb783"/><stop offset="1" stop-color="#ffe68c"/></linearGradient>
  <linearGradient id="lake" x2=".1" y2="1"><stop stop-color="#ffaf9b"/><stop offset=".13" stop-color="#bd6dc4"/><stop offset=".34" stop-color="#5845aa"/><stop offset=".8" stop-color="#262659"/><stop offset="1" stop-color="#131940"/></linearGradient>
@@ -10,10 +27,19 @@
 </defs>
 <path fill="url(#sky)" d="M0 0h400v383H0z"/><path fill="url(#stars)" d="M0 0h400v255H0z"/>
 <use href="#star" x="68" y="114"/><use href="#star" x="303" y="182"/><use href="#star" x="137" y="213"/>
-<circle cx="227" cy="307" r="132" fill="url(#h)"/><circle cx="227" cy="307" r="47" fill="#fff6bb"/>
-<g fill="#ffc1ce" opacity=".77">
+<g class="moon" display="none"><circle cx="228" cy="259" r="74" fill="#fff" opacity=".08"/><path d="M246 217a44 44 0 1 0 25 61 42 42 0 0 1-25-61" fill="#fff9db"/><use href="#star" x="250" y="235"/><use href="#star" x="282" y="254"/></g>
+<g class="sun"><circle cx="227" cy="307" r="132" fill="url(#h)"/><circle cx="227" cy="307" r="47" fill="#fff6bb"/></g>
+<g class="clouds" fill="#ffc1ce" opacity=".77">
 <path d="M-10 244q30-22 52-8 14-3 32 10l58 5H0zm277 19q24-8 49-7 12-18 35-14 26-32 68-21v43zM47 285l26-5q20-17 38-5 9-3 20 6l83 7z"/>
 <path d="M213 230l47-4q16-12 27-3l38 8zM102 316l83-3 74 5-163 1z"/>
+</g>
+<g class="flight" transform="translate(316 232) rotate(8)">
+ <path d="M-11 22l6 16h10l6-16" fill="none" stroke="#442459" stroke-width="2"/>
+ <path d="M-6 34h12l-1 9H-5z" fill="#582964"/>
+ <path d="M-10 27C-68-34 68-34 10 27Z" fill="#d73370"/>
+ <path d="M-8 27C-47-34 47-34 8 27Z" fill="#fff1b9"/>
+ <path d="M-4 27C-19-34 19-34 4 27Z" fill="#ff714a"/>
+ <path d="M-20-2l6-7" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
 </g>
 <g fill="none" stroke="#6a376c" stroke-width="2.6" stroke-linecap="round"><path d="M120 244q7 0 12 7 2-6 11-9m1-10q5 0 8 4 1-4 7-5m-59 30q6 0 7 4 2-4 8-5"/></g>
 <path fill="#c06da5" d="M0 330l92-24 45 19 32-11 40 20 49-5 45-25 40 6 57-21v105H0z"/>

@@ -43,7 +43,8 @@ function askTopic(items) {
 
 // Шпалери: готові градієнти або власне фото (з затемненням, щоб білий текст читався)
 const WALLS = { dawn: 'url(bloggeremu/coast.svg) center / 100% 100% no-repeat #242051', sea: 'linear-gradient(160deg, #0d3b66 0%, #146c94 55%, #19a7a0 100%)', forest: 'linear-gradient(160deg, #1b4332 0%, #2d6a4f 55%, #52796f 100%)', night: 'linear-gradient(160deg, #0b0f2e 0%, #283593 60%, #5e35b1 100%)', berry: 'linear-gradient(160deg, #4a148c 0%, #ad1457 60%, #d84315 100%)', graphite: 'linear-gradient(160deg, #1f2933 0%, #3e4c59 60%, #616e7c 100%)' };
-const wallCss = w => WALLS[w] || (mediaUrl(w) ? `linear-gradient(rgba(0,0,0,.32), rgba(0,0,0,.42)), url(${mediaUrl(w)}) center / cover` : WALLS.dawn);
+const period = hour => hour < 6 || hour >= 21 ? 'night' : hour >= 16 ? 'sunset' : 'day';
+const wallCss = (w, hour) => w === 'dawn' ? WALLS.dawn.replace(') center', '#' + period(hour) + ') center') : WALLS[w] || (mediaUrl(w) ? `linear-gradient(rgba(0,0,0,.32), rgba(0,0,0,.42)), url(${mediaUrl(w)}) center / cover` : WALLS.dawn);
 
 class Phone {
   constructor() {
@@ -144,7 +145,17 @@ class Phone {
     document.querySelector('.pn-time b').textContent = clock(s.t);
     document.querySelector('.pn-time small').textContent = `${dayName(s.t)}, день ${dayOf(s.t) + 1}`;
     const hour = hourOf(s.t);
-    document.querySelector('.pn-time').dataset.period = hour < 6 || hour >= 21 ? 'night' : hour >= 17 ? 'sunset' : 'day';
+    document.querySelector('.pn-time').dataset.period = period(hour);
+    const latest = s.posts.reduce((last, p) => p.t && (!last || p.t > last.t) ? p : last, null);
+    const pulse = document.querySelector('.post-pulse');
+    pulse.hidden = !latest;
+    if (latest) {
+      const st = latest.stats;
+      const metric = (key, value, label) => `<span>${icon(key, 18)}<b>${num(value)}</b><small>${label}</small></span>`;
+      const html = `<strong>Останній допис · Instagram</strong><div>${metric('chart',st.views,'Перегляди')}${metric('heart',st.likes,'Лайки')}${metric('comment',st.comments,'Коментарі')}</div>`;
+      if (this.lastPulse !== html) morph(pulse, html);
+      this.lastPulse = html;
+    }
     const today = dayOf(s.t);
     const views = {};
     views.ig = s.posts.reduce((total,p) => total + (p.t && dayOf(p.t) === today ? p.stats.views : 0), 0);
@@ -173,7 +184,7 @@ class Phone {
     const app = (k, title, art, badge = 0) => `<button class="app-ic" data-act="ph.open" data-app="${k}" aria-label="${title}${badge ? ', нових: ' + badge : ''}"><span class="ai ${k}">${art}${badge ? `<i class="dot">${badge > 99 ? '99+' : badge}</i>` : ''}</span><small>${title}</small></button>`;
     const petals = ['#ff5b68','#ff9e29','#f2d02e','#61bf44','#1ec5b9','#4885fa','#9453ed','#ed5da1'];
     const flower = `<svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">${petals.map((c,i)=>`<ellipse fill="${c}" fill-opacity=".87" cx="24" cy="13" rx="6" ry="10.5" transform="rotate(${i*45} 24 24)"/>`).join('')}</svg>`;
-    return `<div class="home" data-scroll="home" style="background:${wallCss(s.phone.wall)}">
+    return `<div class="home" data-scroll="home" style="background:${wallCss(s.phone.wall, hourOf(s.t))}">
       <div class="hm-clock"><span>${dayName(s.t)} · День ${dayOf(s.t)+1}</span><b>${clock(s.t)}</b></div>
       <div class="apps">
         ${app('likeer','Instagram',logo(62),lkN)}${app('tube','YouTube',tubeLogo(44),ch?.unread || 0)}${app('tg','Telegram',tgLogo(62,true),tgUnread(s))}
@@ -595,11 +606,12 @@ sim.on(w => {
 const panel = document.querySelector('.panel');
 const drawer = document.querySelector('#game-controls');
 const channels = document.querySelector('.channels');
+const postPulse = document.querySelector('.post-pulse');
 const studio = document.querySelector('.studio');
 const tablet = matchMedia('(min-width: 761px) and (max-width: 1040px)');
 function placeChannels() {
-  if (tablet.matches) panel.querySelector('.pn-file').before(channels);
-  else studio.querySelector('.pn-note').before(channels);
+  if (tablet.matches) panel.querySelector('.pn-file').before(postPulse, channels);
+  else studio.querySelector('.pn-note').before(postPulse, channels);
 }
 placeChannels();
 tablet.addEventListener('change', placeChannels);
@@ -611,7 +623,7 @@ function closeControls() {
 }
 document.querySelector('.stage').addEventListener('click', e => {
   if (!e.target.closest('.controls-open')) return;
-  drawer.append(panel, channels);
+  drawer.append(panel, postPulse, channels);
   drawer.showModal();
   drawer.scrollTop = 0;
   drawer.querySelector('.panel-close').focus();
