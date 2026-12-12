@@ -44,8 +44,12 @@ export class Tube {
 
   /* ═════════ Початок ═════════ */
   v_welcome() {
-    return `<div class="welcome tb-wel"><div class="wl-logo">${tubeLogo(72)}</div><h1>YouTube</h1><p>Відеоплатформа для довгих відео й коротких роликів. Створіть канал, оформіть його й завантажте своє відео — і подивіться, як на нього відреагують глядачі.</p>
-      <button class="btn red big" data-act="tb.start">Створити канал</button><p class="wl-note">Навчальна платформа: глядачі й коментарі вигадані. Ваші файли зберігаються лише в цьому браузері.</p></div>`;
+    return `<div class="welcome launch tb-wel">
+      <div class="snapshots" aria-hidden="true"><i>${photo({ scene: 'planet' })}</i><i>${photo({ scene: 'game' })}</i><i>${photo({ scene: 'guitar' })}</i><span>${tubeLogo(56)}</span></div>
+      <h1 class="">YouTube</h1>
+      <p>Завантажте відео, виберіть обкладинку й дізнайтеся, що сподобалося глядачам.</p>
+      <button class="btn red big" data-act="tb.start">Створити канал ${icon("arrow",18)}</button>
+      <p class="wl-note">${icon("shield",20)}<span>Це тренувальний простір. Підписники вигадані, а публікації залишаються у грі.</span></p></div>`;
   }
   v_create(a) {
     const me = this.s.me, d = a.d ||= { name: me?.name || '', handle: me?.nick || '', topic: me?.niche || 'pets' };

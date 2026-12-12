@@ -91,12 +91,16 @@ export class Likeer {
 
   /* ═════════ Реєстрація ═════════ */
   v_welcome() {
-    return `<div class="welcome"><div class="wl-logo">${logo(64)}</div><h1 class="lk-word">Instagram</h1><p>Діліться фото й відео, знаходьте своїх людей і розвивайте свій канал.</p>
-      <button class="btn primary big" data-act="lk.signup">Створити профіль</button><p class="wl-note">Це навчальна соцмережа: усі підписники, коментарі й повідомлення вигадані. Справжні люди вас не побачать.</p></div>`;
+    return `<div class="welcome launch">
+      <div class="snapshots" aria-hidden="true"><i>${photo({ scene: 'sea' })}</i><i>${photo({ scene: 'cat' })}</i><i>${photo({ scene: 'pancakes' })}</i><span>${logo(54)}</span></div>
+      <h1 class="lk-word">Instagram</h1>
+      <p>Опублікуйте фото або історію, спілкуйтеся з підписниками й розвивайте свій блог.</p>
+      <button class="btn primary big" data-act="lk.signup">Створити профіль ${icon("arrow",18)}</button>
+      <p class="wl-note">${icon("shield",20)}<span>Це тренувальний простір. Підписники вигадані, а публікації залишаються у грі.</span></p></div>`;
   }
   v_signup() {
     const r = this.reg, st = r.step, steps = 4;
-    const bar = `<div class="su-steps">${Array.from({ length: steps }, (_, i) => `<i class="${i <= st ? 'on' : ''}"></i>`).join('')}</div>`;
+    const bar = `<p class="step-count">Крок ${st+1} із ${steps}</p><div class="su-steps">${Array.from({ length: steps }, (_, i) => `<i class="${i <= st ? 'on' : ''}"></i>`).join('')}</div>`;
     let body = '';
     if (st === 0) body = `<h2>Ім’я користувача</h2><p class="muted">Так вас знаходитимуть інші. Не використовуйте справжнє прізвище, дату народження чи назву школи.</p>
       <label class="fl"><span>Ім’я користувача</span><span class="in-at"><i>@</i><input class="in" data-keep="nick" data-in="reg.nick" value="${esc(r.nick)}" maxlength="20" autocomplete="off" spellcheck="false" placeholder="наприклад, kotyk.art"></span></label>

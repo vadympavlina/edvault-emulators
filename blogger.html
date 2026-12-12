@@ -21,6 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="bloggeremu/app.css">
+<link rel="stylesheet" href="bloggeremu/studio.css">
 <!-- og -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Edvault">
@@ -38,6 +39,17 @@
 </head>
 <body>
 <main class="stage">
+  <section class="studio" aria-label="Мої канали">
+    <div class="studio-brand"><img src="icons/blogger.svg" width="28" height="28" alt="">Edvault</div>
+    <h1>Симулятор<br><em>блогера</em></h1>
+    <img class="studio-art" src="bloggeremu/camera.svg" alt="" width="340" height="205">
+    <div class="pn-card channels">
+      <h2>Мої канали</h2>
+      <div class="pn-stats"></div>
+    </div>
+    <p class="pn-note">Підписники й повідомлення вигадані. Дописи залишаються у грі.</p>
+  </section>
+
   <div class="phone" aria-label="Телефон">
     <div class="screen" id="screen">
       <div class="sbar" aria-hidden="true"><span class="sb-time">16:00</span><i class="island"></i><span class="sb-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20v-3M9 20v-7M14 20v-11M19 20V5"/></svg><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.9a10 10 0 0 1 14 0M8.5 16.4a5 5 0 0 1 7 0M12 20h.01"/></svg><span class="sb-bat"></span></span></div>
@@ -45,17 +57,19 @@
       <button class="homebar" aria-label="На головний екран"><i></i></button>
     </div>
   </div>
-  <aside class="panel" aria-label="Керування часом">
-    <header class="pn-h"><b>Симулятор блогера</b><small>Навчальний телефон · Edvault</small><button class="pn-theme" id="themeBtn" type="button" aria-label="Змінити тему: світла, темна, як у системі" title="Тема"></button></header>
-    <section class="pn-card"><div class="pn-time"><b>16:00</b><small>Понеділок</small></div>
+  <aside class="panel" aria-label="Панель керування">
+    <header class="pn-h"><h2>Ігровий час</h2><button class="pn-theme" id="themeBtn" type="button"></button><button class="panel-close" aria-label="Закрити панель">×</button></header>
+    <section class="pn-card time-card">
+      <div class="pn-time"><b>16:00</b><small>Понеділок</small><i aria-hidden="true"></i></div>
       <p class="pn-l">Швидкість часу</p><div class="pn-speed" role="group" aria-label="Швидкість часу"></div>
-      <p class="pn-l">Перемотати</p><div class="pn-jump"><button data-jump="hour">+1 година</button><button data-jump="evening">До вечора</button><button data-jump="morning">До ранку</button><button data-jump="day">+1 день</button></div></section>
-    <section class="pn-card pn-stats"></section>
+      <p class="pn-l">Перемотати</p>
+      <div class="pn-jump"><button data-jump="hour">+1 година</button><button data-jump="evening">До вечора</button><button data-jump="day">+1 день</button><button data-jump="morning">До ранку</button></div>
+    </section>
     <section class="pn-card pn-file" aria-label="Збереження гри"></section>
-    <p class="pn-note">Усі люди, коментарі й повідомлення тут вигадані. Пробуйте сміливо: публікуйте власні фото й відео, оформлюйте канал, відповідайте на коментарі — і дивіться, як реагують глядачі. Ваші файли залишаються лише в цьому браузері, доки ви самі не збережете гру у файл.</p>
     <button class="pn-reset" data-reset>Почати заново</button>
   </aside>
 </main>
+<dialog id="game-controls" aria-label="Керування грою"></dialog>
 <div id="boot" class="boot"><svg width="64" height="64" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="13" fill="#e1306c"/><path d="M24 35s-10-6.2-13-12.6A7 7 0 0 1 24 15.5a7 7 0 0 1 13 6.9C34 28.8 24 35 24 35z" fill="#fff"/></svg></div>
 <script>
 // перемикач теми: auto → світла → темна

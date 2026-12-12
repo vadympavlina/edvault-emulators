@@ -42,7 +42,7 @@ function askTopic(items) {
 }
 
 // Шпалери: готові градієнти або власне фото (з затемненням, щоб білий текст читався)
-const WALLS = { dawn: 'linear-gradient(160deg, #4b2bd1 0%, #b02a7a 55%, #ff8a4c 100%)', sea: 'linear-gradient(160deg, #0d3b66 0%, #146c94 55%, #19a7a0 100%)', forest: 'linear-gradient(160deg, #1b4332 0%, #2d6a4f 55%, #52796f 100%)', night: 'linear-gradient(160deg, #0b0f2e 0%, #283593 60%, #5e35b1 100%)', berry: 'linear-gradient(160deg, #4a148c 0%, #ad1457 60%, #d84315 100%)', graphite: 'linear-gradient(160deg, #1f2933 0%, #3e4c59 60%, #616e7c 100%)' };
+const WALLS = { dawn: 'url(bloggeremu/coast.svg) center / 100% 100% no-repeat #242051', sea: 'linear-gradient(160deg, #0d3b66 0%, #146c94 55%, #19a7a0 100%)', forest: 'linear-gradient(160deg, #1b4332 0%, #2d6a4f 55%, #52796f 100%)', night: 'linear-gradient(160deg, #0b0f2e 0%, #283593 60%, #5e35b1 100%)', berry: 'linear-gradient(160deg, #4a148c 0%, #ad1457 60%, #d84315 100%)', graphite: 'linear-gradient(160deg, #1f2933 0%, #3e4c59 60%, #616e7c 100%)' };
 const wallCss = w => WALLS[w] || (mediaUrl(w) ? `linear-gradient(rgba(0,0,0,.32), rgba(0,0,0,.42)), url(${mediaUrl(w)}) center / cover` : WALLS.dawn);
 
 class Phone {
@@ -143,22 +143,45 @@ class Phone {
     // пульт
     document.querySelector('.pn-time b').textContent = clock(s.t);
     document.querySelector('.pn-time small').textContent = `${dayName(s.t)}, день ${dayOf(s.t) + 1}`;
-    const live = Math.max(0, s.followers - s.bots);
-    const tch = s.tg?.ch;
-    document.querySelector('.pn-stats').innerHTML = s.me || s.tube || tch ? `<div><b>${num(s.followers)}</b><small>в Instagram${s.bots ? `, з них ${num(s.bots)} ботів` : ''}</small></div><div><b>${s.tube ? num(s.tube.subs) : '—'}</b><small>на каналі YouTube</small></div><div><b>${tch ? num(tch.subs) : '—'}</b><small>у каналі Telegram</small></div><div><b>${Math.round(s.trust)}</b><small>довіра</small></div>` : '<p>Створіть профіль в Instagram, канал на YouTube або в Telegram.</p>';
+    const hour = hourOf(s.t);
+    document.querySelector('.pn-time').dataset.period = hour < 6 || hour >= 21 ? 'night' : hour >= 17 ? 'sunset' : 'day';
+    const today = dayOf(s.t);
+    const views = {};
+    views.ig = s.posts.reduce((total,p) => total + (p.t && dayOf(p.t) === today ? p.stats.views : 0), 0);
+    views.yt = s.tube?.videos.reduce((total,v) => total + v.stats.views, 0);
+    const channels = [
+      ['likeer', 'Instagram', logo(34), s.me ? s.followers : null, 'Створити профіль'],
+      ['tube', 'YouTube', tubeLogo(34), s.tube?.subs, 'Створити канал'],
+      ['tg', 'Telegram', tgLogo(34), s.tg?.ch?.subs, 'Перейти до чатів'],
+    ];
+    const rows = channels.map(([app, name, art, count, hint]) => {
+      const text = count == null ? hint : num(count) + ' ' + plural(count, 'підписник', 'підписники', 'підписників');
+      const detail = count == null ? '' : app === 'likeer' ? num(views.ig) + ' перегл. дописів за сьогодні' : app === 'tube' ? num(views.yt) + ' перегл. усіх відео' : esc(s.tg.ch.title);
+      return `<button data-channel="${app}" aria-current="${this.app === app}">${art}<span><b>${name}</b><small>${text}${app === 'likeer' && s.bots ? ', з них ' + num(s.bots) + ' ботів' : ''}</small>${detail ? `<small>${detail}</small>` : ''}</span>${icon('chevron', 18)}</button>`;
+    }).join('');
+    const trust = s.me || s.tube || s.tg?.ch ? `<div class="trust">${icon('heart', 16, true)} Довіра <progress value="${Math.round(s.trust)}" max="100"></progress><b>${Math.round(s.trust)}</b></div>` : '';
+    if (this.lastChannels !== rows + trust) {
+      morph(document.querySelector('.pn-stats'), rows + trust);
+      this.lastChannels = rows + trust;
+    }
   }
 
   /* ═════════ Головний екран ═════════ */
   a_home() {
     const s = sim.s, mail = s.mail.filter(m => !m.read).length, dms = s.dms.reduce((a, d) => a + (d.blocked ? 0 : d.unread), 0), lkN = s.unread.notifs + dms;
-    const today = s.posts.filter(p => p.t && dayOf(p.t) === dayOf(s.t)), ch = s.tube;
-    const app = (k, t, ic, badge = 0) => `<button class="app-ic" data-act="ph.open" data-app="${k}" aria-label="${t}${badge ? `, нових: ${badge}` : ''}"><span class="ai ${k}">${ic}</span>${badge ? `<i class="dot">${badge > 99 ? '99+' : badge}</i>` : ''}<small>${t}</small></button>`;
-    const tsum = ch ? ch.videos.reduce((a, v) => a + v.stats.views, 0) : 0;
-    return `<div class="home" style="background:${wallCss(s.phone.wall)}"><div class="hm-clock"><b>${clock(s.t)}</b><span>${dayName(s.t)}</span></div>
-      <div class="widgets"><button class="widget" data-act="ph.open" data-app="likeer"><div class="wg-h">${logo(18)}<b>Instagram</b></div>${s.me ? `<div class="wg-n"><b>${num(s.followers)}</b><small>${plural(s.followers, 'підписник', 'підписники', 'підписників')}</small></div><p class="wg-t">${icon('eye', 13)}${num(today.reduce((a, p) => a + p.stats.views, 0))} сьогодні</p>` : '<p class="wg-t">Фото й дописи. Створіть профіль</p>'}</button>
-        <button class="widget" data-act="ph.open" data-app="tube"><div class="wg-h">${tubeLogo(18)}<b>YouTube</b></div>${ch ? `<div class="wg-n"><b>${num(ch.subs)}</b><small>${plural(ch.subs, 'підписник', 'підписники', 'підписників')}</small></div><p class="wg-t">${icon('play', 13)}${num(tsum)} переглядів</p>` : '<p class="wg-t">Відео й короткі ролики. Створіть канал</p>'}</button>
-        <button class="widget wide" data-act="ph.open" data-app="tg"><div class="wg-h">${tgLogo(18)}<b>Telegram</b></div>${s.tg?.ch ? `<span class="wg-row"><b>${num(s.tg.ch.subs)}</b><small>${plural(s.tg.ch.subs, 'підписник', 'підписники', 'підписників')} у каналі «${esc(s.tg.ch.title.length > 18 ? s.tg.ch.title.slice(0, 17) + '…' : s.tg.ch.title)}»</small></span>` : '<span class="wg-row"><small>Створіть свій канал</small></span>'}</button></div>
-      <div class="apps">${app('likeer', 'Instagram', logo(54), lkN)}${app('tube', 'YouTube', tubeLogo(42), ch?.unread || 0)}${app('tg', 'Telegram', tgLogo(54, true), tgUnread(s))}${app('camera', 'Камера', icon('camera', 28))}${app('gallery', 'Галерея', icon('image', 28))}${app('ideas', 'Ідеї', icon('idea', 28), 0)}${app('mail', 'Пошта', icon('mail', 28), mail)}${app('settings', 'Налаштування', icon('gear', 28))}${app('help', 'Довідка', icon('info', 28))}</div></div>`;
+    const ch = s.tube;
+    const app = (k, title, art, badge = 0) => `<button class="app-ic" data-act="ph.open" data-app="${k}" aria-label="${title}${badge ? ', нових: ' + badge : ''}"><span class="ai ${k}">${art}${badge ? `<i class="dot">${badge > 99 ? '99+' : badge}</i>` : ''}</span><small>${title}</small></button>`;
+    const petals = ['#ff5b68','#ff9e29','#f2d02e','#61bf44','#1ec5b9','#4885fa','#9453ed','#ed5da1'];
+    const flower = `<svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">${petals.map((c,i)=>`<ellipse fill="${c}" fill-opacity=".87" cx="24" cy="13" rx="6" ry="10.5" transform="rotate(${i*45} 24 24)"/>`).join('')}</svg>`;
+    return `<div class="home" data-scroll="home" style="background:${wallCss(s.phone.wall)}">
+      <div class="hm-clock"><span>${dayName(s.t)} · День ${dayOf(s.t)+1}</span><b>${clock(s.t)}</b></div>
+      <div class="apps">
+        ${app('likeer','Instagram',logo(62),lkN)}${app('tube','YouTube',tubeLogo(44),ch?.unread || 0)}${app('tg','Telegram',tgLogo(62,true),tgUnread(s))}
+        ${app('camera','Камера',icon('camera',32))}${app('gallery','Галерея',flower)}${app('ideas','Ідеї',icon('idea',33))}
+        ${app('mail','Пошта',icon('mail',32),mail)}${app('settings','Налаштування',icon('gear',34))}${app('help','Довідка',icon('info',32))}
+      </div>
+      <button class="controls-open" aria-haspopup="dialog">${icon('clock',17)} Керування грою</button>
+    </div>`;
   }
 
   /* ═════════ Налаштування телефону ═════════ */
@@ -251,7 +274,7 @@ class Phone {
       ${q('Як привести читачів з інших соцмереж?', 'Додайте посилання на канал у профіль Instagram (Редагувати профіль → Посилання) або в опис каналу на YouTube — частина ваших глядачів перейде в канал. А якщо згадати в дописі каналу свій нік в Instagram (@нік), читачі каналу підпишуться й там. Посилання на приватний канал у відкритому профілі робить його фактично відкритим.')}
       ${q('Чому не можна купувати підписників і надсилати коди?', 'Куплені «підписники» — порожні акаунти: вони не читають, тож ERR падає, а платформа їх видаляє й знижує охоплення. Код зі SMS дає повний доступ до акаунта: справжня підтримка ніколи його не просить. Увімкніть хмарний пароль у налаштуваннях Telegram.')}
       ${q('Що таке CTR і утримання на YouTube?', 'CTR (клікабельність) — яка частка людей, що побачили обкладинку, натиснула на відео. Його піднімають яскрава обкладинка з коротким написом і зрозумілий заголовок. Утримання — скільки відео в середньому дивляться. Його псує довгий нудний початок.')}
-      ${q('Як працює час?', 'Час на телефоні йде швидше, ніж насправді. Швидкість змінюється на панелі праворуч. Вподобання й коментарі набираються поступово — особливо в перші години після публікації.')}
+      ${q('Як працює час?', 'Час на телефоні йде швидше, ніж насправді. Змініть швидкість на панелі праворуч або відкрийте «Керування грою» на головному екрані телефона. Вподобання й коментарі набираються поступово — особливо в перші години після публікації.')}
       ${q('Від чого залежать перегляди?', 'Від якості фото чи відео, опису, хештегів, часу публікації, теми каналу й довіри до вас. Після публікації відкрийте «Статистика допису» → «Що вплинуло на результат».')}
       ${q('Що показує батарея вгорі?', 'Заряд батареї — це ваша енергія блогера. Кожен допис забирає сили, а відпочинок (особливо вночі) їх повертає. Коли енергії мало, дописи виходять гіршими.')}
       ${q('Що таке довіра?', 'Наскільки підписники вам вірять. Росте від чесності й ввічливих відповідей, падає від грубості, обману, неправдивої або непозначеної реклами й купівлі підписників.')}
@@ -504,7 +527,7 @@ class Phone {
     hideToast();
     if (!res.ok) { toast(res.error); return; }
     const st = res.state, me = st.me, row = (k, v) => `<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`;
-    sheet({ title: 'Відкрити гру з файлу', cls: 'file-open',
+    sheet({ title: 'Відкрити гру з файлу', cls: 'file-open', immediateClose: true,
       html: `<table class="kv">${row('Учень', st.student?.name || '—')}${row('Клас або група', st.student?.group || '—')}${row('Instagram', me ? '@' + me.nick : '—')}${row('Підписники', num(st.followers || 0))}${row('YouTube', st.tube ? st.tube.name : '—')}${row('Віртуальний час', `день ${dayOf(st.t) + 1}, ${clock(st.t)}`)}${row('Власні фото й відео', String(res.media.length))}${row('Збережено', res.savedAt ? new Date(res.savedAt).toLocaleString('uk-UA') : '—')}</table>
         ${res.edited || st.flags?.editedFile ? `<p class="warn-box">${icon('alert', 18)}<span>Файл змінювали вручну після збереження. Результати можуть не відповідати справжній грі.</span></p>` : `<p class="ok-box">${icon('lock', 18)}<span>Файл цілий: його не змінювали після збереження.</span></p>`}
         ${res.missing ? `<p class="warn-box">${icon('alert', 18)}<span>Не вдалося відновити файлів: ${res.missing}. Замість них буде заглушка.</span></p>` : ''}
@@ -570,6 +593,48 @@ sim.on(w => {
 
 /* ═════════ віртуальний час і пульт ═════════ */
 const panel = document.querySelector('.panel');
+const drawer = document.querySelector('#game-controls');
+const channels = document.querySelector('.channels');
+const studio = document.querySelector('.studio');
+const tablet = matchMedia('(min-width: 761px) and (max-width: 1040px)');
+function placeChannels() {
+  if (tablet.matches) panel.querySelector('.pn-file').before(channels);
+  else studio.querySelector('.pn-note').before(channels);
+}
+placeChannels();
+tablet.addEventListener('change', placeChannels);
+function closeControls() {
+  if (!drawer.open) return;
+  drawer.close();
+  document.querySelector('.stage').append(panel);
+  placeChannels();
+}
+document.querySelector('.stage').addEventListener('click', e => {
+  if (!e.target.closest('.controls-open')) return;
+  drawer.append(panel, channels);
+  drawer.showModal();
+  drawer.scrollTop = 0;
+  drawer.querySelector('.panel-close').focus();
+});
+drawer.addEventListener('cancel', e => { e.preventDefault(); closeControls(); });
+drawer.addEventListener('click', e => { if (e.target === drawer) closeControls(); });
+matchMedia('(max-width: 760px)').addEventListener('change', closeControls);
+channels.addEventListener('click', e => {
+  const target = e.target.closest('[data-channel]');
+  if (!target) return;
+  closeControls();
+  if (phone.screen.querySelector('.sh-back:not(.out), .cf-back')) return toast('Спершу закрийте вікно на телефоні');
+  phone.open(target.dataset.channel);
+});
+panel.addEventListener('click', e => {
+  if (e.target.closest('.panel-close, [data-pf], [data-reset]')) closeControls();
+}, true);
+for (const [i, key] of ['clock','moon','refresh','sun'].entries()) {
+  panel.querySelectorAll('[data-jump]')[i].insertAdjacentHTML('afterbegin', key === 'sun'
+    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>'
+    : icon(key,16));
+}
+panel.querySelector('.pn-reset').insertAdjacentHTML('afterbegin', icon('refresh',15));
 function renderPanel() {
   const el = panel.querySelector('.pn-file'); if (!el) return;
   const s = sim.s;
@@ -590,6 +655,7 @@ panel.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (!(e.ctrlKey || e.metaKey)) return;
   const k = e.key.toLowerCase();
+  if (k === 's' || k === 'o') closeControls();
   if (k === 's') { e.preventDefault(); phone.saveFile(); } else if (k === 'o') { e.preventDefault(); phone.openFile(); }
 });
 document.addEventListener('dragover', e => {

@@ -20,7 +20,16 @@ export function sheet(o) {
   host.appendChild(el);
   const api = {
     el, $: s => el.querySelector(s), $$: s => [...el.querySelectorAll(s)],
-    close() { if (!el.isConnected) return; el.classList.add('out'); setTimeout(() => el.remove(), 160); o.onClose?.(); },
+    close() {
+      if (!el.isConnected || el.classList.contains('out')) return;
+      el.inert = true;
+      if (o.immediateClose) el.remove();
+      else {
+        el.classList.add('out');
+        setTimeout(() => el.remove(), 160);
+      }
+      o.onClose?.();
+    },
     set(html) { el.querySelector('.sh-body').innerHTML = html; },
   };
   el._api = api;

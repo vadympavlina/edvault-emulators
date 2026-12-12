@@ -1098,15 +1098,6 @@ body.drop-on::after { content: 'Відпустіть файли: фото й в�
 :root[data-theme="dark"] { color-scheme: dark; }
 :root[data-theme="dark"] body { background: #1e1e1e; color: #ededed; }
 :root[data-theme="dark"] .boot { background: #1e1e1e; }
-:root[data-theme="dark"] .pn-h small, :root[data-theme="dark"] .pn-l, :root[data-theme="dark"] .pn-time small, :root[data-theme="dark"] .pn-note, :root[data-theme="dark"] .pn-saved, :root[data-theme="dark"] .pn-stats small, :root[data-theme="dark"] .pn-stats p { color: #a8a8a8; }
-:root[data-theme="dark"] .pn-saved.warn { color: #e8c93a; }
-:root[data-theme="dark"] .pn-card { background: #2c2c2c; box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 22px rgba(0,0,0,.45); color: #ededed; }
-:root[data-theme="dark"] .pn-speed button, :root[data-theme="dark"] .pn-jump button, :root[data-theme="dark"] .pn-fbtn button, :root[data-theme="dark"] .pn-theme { background: #383838; color: #ededed; }
-:root[data-theme="dark"] .pn-speed button:hover, :root[data-theme="dark"] .pn-jump button:hover, :root[data-theme="dark"] .pn-fbtn button:hover, :root[data-theme="dark"] .pn-theme:hover { background: #424242; }
-:root[data-theme="dark"] .pn-speed button[aria-pressed="true"] { background: #9aabff; color: #10153a; }
-:root[data-theme="dark"] .pn-fbtn .pn-save { background: #9aabff; color: #10153a; } :root[data-theme="dark"] .pn-fbtn .pn-save:hover { background: #b3c0ff; }
-:root[data-theme="dark"] .pn-reset { color: #f08a82; }
-:root[data-theme="dark"] .link:not(.opt):not(.btn) { color: #9aabff; }
 :root[data-theme="dark"] .phone { box-shadow: 0 0 0 2px #3a3a3a, 0 30px 80px rgba(0,0,0,.6), inset 0 0 0 2px #2b2b2b; }
 :root[data-theme="dark"] body.drop-on::after { background: rgba(30,30,30,.92); color: #9aabff; }
 :root[data-theme="dark"] :focus-visible { outline-color: #9aabff; }
