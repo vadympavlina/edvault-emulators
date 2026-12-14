@@ -32,7 +32,7 @@
 <meta property="og:image:alt" content="Каталог емуляторів — Edvault">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /og -->
-<link rel="stylesheet" href="shared/catalog.css?v=2">
+<link rel="stylesheet" href="shared/catalog.css?v=3">
 </head>
 <body class="emulators">
 <header>
@@ -46,7 +46,7 @@
  <section class="hero">
   <h1>Емулятори</h1>
   <p>Спробуй себе в різних ролях у навчальному середовищі.</p>
-  <label><span id="glass"></span><input type="search" data-q aria-label="Пошук у каталозі" autocomplete="off" placeholder="Знайти Windows, блогера, стартап…"><kbd>/</kbd></label>
+  <div class="search"><label><span id="glass"></span><input type="search" data-q enterkeyhint="go" autocapitalize="none" aria-label="Пошук у каталозі" autocomplete="off" placeholder="Знайти Windows, блогера, стартап…"><kbd>/</kbd></label><button id="clear" aria-label="Очистити пошук" hidden></button></div>
   <div class="art" aria-hidden="true"><svg viewBox="0 0 400 245"><g transform="rotate(-18 200 120)" fill="none"><ellipse cx="200" cy="120" rx="190" ry="88" opacity=".4"/><ellipse cx="200" cy="120" rx="141" ry="62" stroke-dasharray="3 6"/><circle cx="111" cy="49" r="5" fill="#fff"/><circle cx="310" cy="191" r="4" fill="#8884fa"/></g><path stroke-width="3" d="M126 191h14m-7-7v14M254 34h14m-7-7v14M24 94h10m-5-5v10"/></svg>
 <img alt="" src="icons/startup.svg" style="left:149px;top:66px;width:111px;transform:rotate(-10deg)">
 <img alt="" src="icons/windows-emulator.svg" style="left:51px;top:101px;width:70px;transform:rotate(10deg)">
@@ -66,6 +66,6 @@ const ITEMS = [
   {"id":"startup","cat":"","name":"Симулятор стартапу","desc":"Від розмов із клієнтами до перших грошей та інвесторів. Тиждень за тижнем.","icon":"startup","summary":"Відкрий свій бізнес і спробуй вийти на прибуток.","url":"https://startup.edvault.online/"}
 ];
 </script>
-<script src="shared/catalog.js?v=2"></script>
+<script src="shared/catalog.js?v=3"></script>
 </body>
 </html>
