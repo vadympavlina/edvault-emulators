@@ -41,38 +41,20 @@ try {
       await press('#theme');
       assert.equal(await p.locator('article').count(),count);
     });
-    await step(width+' · три інтерактивні прев’ю та скидання',async()=>{
-      const storage=await p.evaluate(()=>JSON.stringify(localStorage));
-      await press('[data-demo=windows]');
-      await shot('windows');
-      await press('.files button:nth-child(2)');
-      await press('.files button');
-      await press('.lake button');
-      assert.ok(await p.isHidden('.explorer'));
-      await press('.demo-end button');
-      assert.ok(await p.isVisible('.explorer'));
-      await p.keyboard.press('Escape');
-      await press('[data-demo=blogger]');
-      await press('.lighting button:last-child');
-      await p.fill('textarea','Моя нічна подорож');
-      await press('.editor .primary');
-      assert.match(await p.innerText('.editor small'),/демострічці/);
-      assert.equal(await p.innerText('.demo-head small'),'Інтерактивне прев’ю');
-      await press('.post button');
-      assert.equal(await p.innerText('.post span'),'13');
-      assert.equal(await p.innerText('.post p'),'Моя нічна подорож');
-      await shot('blogger');
-      await press('.demo-head button');
-      await press('[data-view=list]');
-      await press('[data-demo=startup]');
-      await p.press('#cost','ArrowRight');
-      await p.press('#cost','ArrowRight');
-      assert.equal(await p.innerText('.stats div:last-child strong'),'925 ₴');
-      await shot('startup');
-      assert.equal(await p.getAttribute('.demo-end a','href'),'https://startup.edvault.online/');
-      await p.keyboard.press('Escape');
-      await press('[data-view=grid]');
-      assert.equal(await p.evaluate(()=>JSON.stringify(localStorage)),storage);
+    await step(width+' · прямий запуск із карток та списку',async()=>{
+      for (const view of ['grid','list']) {
+        await press('[data-view='+view+']');
+        assert.equal(await p.locator('dialog,[data-demo]').count(),0);
+        assert.deepEqual(await p.locator('article a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
+          ['https://windows.edvault.online/','blogger','https://startup.edvault.online/']);
+        for (const cover of await p.locator('.cover').all()) {
+          await cover.scrollIntoViewIfNeeded();
+          assert.ok(await cover.evaluate(el=>{
+            const box=el.getBoundingClientRect();
+            return document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)?.closest('a')===el.parentElement.querySelector('.launch');
+          }));
+        }
+      }
     });
     await ctx.close();
   }

@@ -56,8 +56,8 @@
     const image = '<img src="icons/'+x.icon+'.svg" alt="" width="56" height="56">';
     const description = '<div class="about"><b>'+name+'</b><span class="desc">'+escape(x.summary || x.desc)+'</span></div>';
     const star = '<button class="fav" data-id="'+x.id+'" aria-pressed="'+favorites.has(x.id)+'" aria-label="Обране · '+name+'" title="Обране">'+icon('star')+'</button>';
-    const demo = '<button class="cover '+x.id+'" data-demo="'+x.id+'" aria-label="Спробувати · '+name+'" aria-haspopup="dialog">'+image+'<span>Спробувати</span></button>';
-    return '<article>'+demo+description+'<a class="launch" aria-label="Запустити · '+name+'" href="'+x.url+'">Запустити '+icon('go')+'</a>'+star+'</article>';
+    const cover = '<div class="cover '+x.id+'">'+image+'</div>';
+    return '<article>'+cover+description+'<a class="launch" aria-label="Запустити · '+name+'" href="'+x.url+'">Запустити '+icon('go')+'</a>'+star+'</article>';
   }
   function render() {
     const term = normalize(search.value.trim());
@@ -91,7 +91,6 @@
   library.onclick = e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.demo) { showPreview(ITEMS.find(x=>x.id===b.dataset.demo)); return; }
     if (b.hasAttribute('data-reset')) { search.value=''; section=''; render(); search.focus(); return; }
     const id = b.dataset.id;
     if (!id) return;
@@ -108,7 +107,7 @@
     if (e.key === 'Enter' && !e.isComposing) library.querySelector('a')?.click();
   };
   document.addEventListener('keydown',e=>{
-    if (e.key==='/' && !$('dialog[open]') && e.target!==search && !e.ctrlKey && !e.metaKey) {
+    if (e.key==='/' && e.target!==search && !e.ctrlKey && !e.metaKey) {
       e.preventDefault(); search.focus();
     }
   });
